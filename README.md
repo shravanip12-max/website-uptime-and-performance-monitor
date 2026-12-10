@@ -48,7 +48,7 @@ website uptime monitor/
 │   ├── notifier.py      # Windows Desktop Toast & Webhook/Discord/Slack dispatcher
 │   ├── prober.py        # HTTP/HTTPS probe engine with phase timings & SSL inspector
 │   └── scheduler.py     # Concurrent background monitor loop & incident state machine
-├── static/
+├── dashboard/
 │   ├── index.html       # Dashboard SPA
 │   ├── status.html      # Public Status Page
 │   ├── styles.css       # Dark-mode observability UI styles

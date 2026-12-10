@@ -68,6 +68,10 @@ def test_health_and_summary(client: TestClient) -> None:
     assert s.status_code == 200
     assert s.json()["total_monitors"] == 0
 
+    for path in ("/", "/status", "/dashboard/app.js", "/dashboard/styles.css"):
+        page = client.get(path)
+        assert page.status_code == 200
+
 
 def test_monitor_crud_incident_lifecycle_and_exports(client: TestClient, controllable_url: str) -> None:
     # Create paused monitor so background loop doesn't race with manual checks

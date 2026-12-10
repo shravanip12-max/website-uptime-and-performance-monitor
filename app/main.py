@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
-from app.config import STATIC_DIR, get_db_path
+from app.config import DASHBOARD_DIR, get_db_path
 from app.database import Database
 from app.models import (
     AlertChannelCreate,
@@ -51,8 +51,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if DASHBOARD_DIR.exists():
+    app.mount("/dashboard", StaticFiles(directory=str(DASHBOARD_DIR)), name="dashboard")
 
 
 def _db() -> Database:
@@ -72,12 +72,12 @@ def _hub() -> WebSocketHub:
 
 @app.get("/", include_in_schema=False)
 async def serve_dashboard() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(DASHBOARD_DIR / "index.html")
 
 
 @app.get("/status", include_in_schema=False)
 async def serve_status_page() -> FileResponse:
-    return FileResponse(STATIC_DIR / "status.html")
+    return FileResponse(DASHBOARD_DIR / "status.html")
 
 
 # ---------- Health & Summary ----------
