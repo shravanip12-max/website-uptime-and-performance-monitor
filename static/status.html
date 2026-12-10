@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Status — PulseWatch</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">PW</div>
+      <span>System Status</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="statusLastUpdated" class="metric-lbl">Updated --</span>
+      <a class="btn btn-sm" href="/">← Back to Dashboard</a>
+    </div>
+  </header>
+
+  <main class="container" style="max-width:960px;">
+    <div id="statusBanner" class="status-banner operational">
+      <div>
+        <h2 id="bannerTitle" style="margin:0 0 4px;">Loading status...</h2>
+        <div id="bannerSub" style="color:var(--text-muted);">Checking active monitors</div>
+      </div>
+      <div id="bannerUptime" class="kpi-value" style="margin:0;">--</div>
+    </div>
+
+    <div id="statusServices" class="monitor-list" style="margin-bottom:28px;"></div>
+
+    <h3 style="margin-bottom:12px;">Recent Incidents</h3>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Service</th>
+              <th>Cause</th>
+              <th>Started</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody id="statusIncidents"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/status.js"></script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseWatch — Website Uptime & Performance Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">PW</div>
+      <span>PulseWatch</span>
+      <span id="wsBadge" class="ws-pill offline">
+        <span class="ws-dot"></span>
+        <span id="wsBadgeText">CONNECTING</span>
+      </span>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="monitors">Monitors</button>
+      <button class="nav-tab" data-view="incidents">
+        Incidents <span id="incidentBadge" class="badge-count" style="display:none">0</span>
+      </button>
+      <button class="nav-tab" data-view="alerts">Alerts</button>
+      <button class="nav-tab" data-view="settings">Settings & Backup</button>
+      <a class="nav-tab" href="/status" target="_blank" rel="noopener">Status Page ↗</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="btnCheckAll" class="btn">↻ Check All</button>
+      <button id="btnOpenCreate" class="btn btn-primary">+ Add Monitor</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- MONITORS VIEW -->
+    <section id="view-monitors" class="view-section active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Monitors Status</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiBreakdown">0 up · 0 degraded · 0 down</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg 24h Uptime</div>
+          <div class="kpi-value" id="kpiUptime">--</div>
+          <div class="kpi-sub">Across active monitors</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Latency</div>
+          <div class="kpi-value" id="kpiLatency">--</div>
+          <div class="kpi-sub">Latest probe response time</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Incidents</div>
+          <div class="kpi-value" id="kpiIncidents">0</div>
+          <div class="kpi-sub" id="kpiSslWarn">0 expiring SSL certs</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input id="searchInput" class="input" type="search" placeholder="Search monitors by name, URL, or tag..." />
+        </div>
+        <div class="filter-pills" id="statusFilters">
+          <button class="filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill" data-filter="up">Up</button>
+          <button class="filter-pill" data-filter="degraded">Degraded</button>
+          <button class="filter-pill" data-filter="down">Down</button>
+          <button class="filter-pill" data-filter="paused">Paused</button>
+        </div>
+      </div>
+
+      <div id="monitorsContainer" class="monitor-list"></div>
+    </section>
+
+    <!-- INCIDENTS VIEW -->
+    <section id="view-incidents" class="view-section">
+      <div class="section-header">
+        <h2 style="margin:0;">Incidents & Outages</h2>
+        <div class="filter-pills" id="incidentFilters">
+          <button class="filter-pill active" data-inc-filter="all">All</button>
+          <button class="filter-pill" data-inc-filter="ongoing">Ongoing</button>
+          <button class="filter-pill" data-inc-filter="resolved">Resolved</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Monitor</th>
+                <th>Cause</th>
+                <th>Started</th>
+                <th>Resolved</th>
+                <th>Duration</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="incidentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS VIEW -->
+    <section id="view-alerts" class="view-section">
+      <div class="grid-2">
+        <div class="card" style="padding:18px;">
+          <div class="section-header">
+            <h3 style="margin:0;">Notification Channels</h3>
+          </div>
+          <div id="channelsList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;"></div>
+
+          <h4 style="margin:12px 0 10px;">Add New Channel</h4>
+          <form id="channelForm" class="form-grid">
+            <div class="form-group">
+              <label>Channel Name</label>
+              <input id="chName" class="input" required placeholder="e.g. Ops Discord" />
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="chType">
+                <option value="webhook">Generic Webhook (JSON POST)</option>
+                <option value="discord">Discord Webhook</option>
+                <option value="slack">Slack Webhook</option>
+                <option value="desktop">Windows Desktop Toast</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Webhook URL / Target</label>
+              <input id="chTarget" class="input" required placeholder="https://discord.com/api/webhooks/..." />
+            </div>
+            <div class="form-group full" style="display:flex;flex-direction:row;gap:16px;flex-wrap:wrap;">
+              <label class="checkbox-row"><input id="chDown" type="checkbox" checked /> Notify on Down</label>
+              <label class="checkbox-row"><input id="chRecovery" type="checkbox" checked /> Notify on Recovery</label>
+              <label class="checkbox-row"><input id="chDegraded" type="checkbox" /> Notify on Degraded</label>
+            </div>
+            <div class="form-group full">
+              <button class="btn btn-primary" type="submit">Add Alert Channel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="padding:18px;">
+          <div class="section-header">
+            <h3 style="margin:0;">Recent Alert Deliveries</h3>
+            <button id="btnRefreshLogs" class="btn btn-sm">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Event</th>
+                  <th>Channel</th>
+                  <th>Message</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="alertLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view-section">
+      <div class="grid-2">
+        <div class="card" style="padding:18px;">
+          <h3 style="margin-top:0;">Retention & Threshold Settings</h3>
+          <form id="settingsForm" class="form-grid">
+            <div class="form-group">
+              <label>Check History Retention (days)</label>
+              <input id="setRetention" class="input" type="number" min="1" max="365" value="30" />
+            </div>
+            <div class="form-group">
+              <label>SSL Expiry Warning Window (days)</label>
+              <input id="setSslWarn" class="input" type="number" min="1" max="90" value="14" />
+            </div>
+            <div class="form-group full" style="display:flex;flex-direction:row;gap:10px;">
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+              <button type="button" id="btnPruneNow" class="btn">Prune Expired Logs Now</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="padding:18px;">
+          <h3 style="margin-top:0;">Backup, Import & Quick Start</h3>
+          <p style="color:var(--text-muted);margin-top:0;">
+            Export your monitor definitions as JSON or import monitors from a backup file.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <a class="btn" href="/api/export/monitors">⬇ Export Monitors JSON</a>
+            <label class="btn" style="cursor:pointer;">
+              ⬆ Import Monitors JSON
+              <input id="importFileInput" type="file" accept=".json" style="display:none;" />
+            </label>
+            <button id="btnSeedDemo" class="btn">⚡ Load Sample Monitors</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT MONITOR MODAL -->
+  <div id="monitorModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="monitorModalTitle" class="modal-title">Add Monitor</h3>
+        <button id="closeMonitorModal" class="btn btn-sm">✕</button>
+      </div>
+      <form id="monitorForm">
+        <div class="modal-body">
+          <input type="hidden" id="mId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Display Name *</label>
+              <input id="mName" class="input" required placeholder="e.g. Production API" />
+            </div>
+            <div class="form-group">
+              <label>URL *</label>
+              <input id="mUrl" class="input" required placeholder="https://example.com/health" />
+            </div>
+            <div class="form-group">
+              <label>HTTP Method</label>
+              <select id="mMethod">
+                <option value="GET">GET</option>
+                <option value="HEAD">HEAD</option>
+                <option value="POST">POST</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Check Interval (seconds, 5–86400)</label>
+              <input id="mInterval" class="input" type="number" min="5" max="86400" value="60" />
+            </div>
+            <div class="form-group">
+              <label>Timeout (seconds)</label>
+              <input id="mTimeout" class="input" type="number" min="1" max="60" value="10" />
+            </div>
+            <div class="form-group">
+              <label>Degraded Threshold (ms)</label>
+              <input id="mDegradedMs" class="input" type="number" min="50" max="60000" value="1500" />
+            </div>
+            <div class="form-group">
+              <label>Expected Status (0 = any 2xx/3xx)</label>
+              <input id="mExpectedStatus" class="input" type="number" min="0" max="599" value="200" />
+            </div>
+            <div class="form-group">
+              <label>Required Body Keyword (optional)</label>
+              <input id="mKeyword" class="input" placeholder="e.g. ok or Welcome" />
+            </div>
+            <div class="form-group full">
+              <label>Tags (comma-separated)</label>
+              <input id="mTags" class="input" placeholder="prod, api, payments" />
+            </div>
+            <div class="form-group full">
+              <label>Custom Headers (JSON object, optional)</label>
+              <textarea id="mHeaders" rows="2" class="mono" placeholder='{"Authorization": "Bearer ..."}'></textarea>
+            </div>
+            <div class="form-group full">
+              <label>Request Body (for POST, optional)</label>
+              <textarea id="mBody" rows="2" class="mono" placeholder='{"ping": true}'></textarea>
+            </div>
+            <div class="form-group full" style="display:flex;flex-direction:row;gap:18px;flex-wrap:wrap;">
+              <label class="checkbox-row"><input id="mVerifySsl" type="checkbox" checked /> Verify SSL Certificate</label>
+              <label class="checkbox-row"><input id="mFollowRedirects" type="checkbox" checked /> Follow Redirects</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelMonitorModal" class="btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Monitor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MONITOR DETAIL / ANALYTICS MODAL -->
+  <div id="detailModalBackdrop" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="detailTitle" class="modal-title">Monitor Details</h3>
+          <div id="detailSubtitle" class="monitor-url"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="detailCsvBtn" class="btn btn-sm" href="#">⬇ Export CSV</a>
+          <button id="detailCheckBtn" class="btn btn-sm btn-primary">↻ Check Now</button>
+          <button id="closeDetailModal" class="btn btn-sm">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

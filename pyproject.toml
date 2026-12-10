@@ -1,0 +1,25 @@
+[project]
+name = "website-uptime-monitor"
+version = "1.0.0"
+description = "Local-first Website Uptime and Performance Monitoring System with real-time dashboard, SSL inspection, latency breakdown, incident tracking, and alerts."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.28.0",
+    "aiosqlite>=0.20.0",
+    "pydantic>=2.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
