@@ -2,6 +2,8 @@
 
 A self-contained, local-first website and API uptime & performance monitoring suite built to run right on your Windows laptop with **zero external databases or cloud dependencies**.
 
+> **Dashboard:** `http://127.0.0.1:8000` · **Status Page:** `http://127.0.0.1:8000/status`
+
 ## Features
 
 - **Real-Time Mission Control Dashboard (`/`)** — Live WebSocket-powered status updates, KPI overview, search & status filters, and 30-slot interactive uptime history strips.
