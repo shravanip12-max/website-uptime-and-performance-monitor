@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -169,18 +170,19 @@ class Database:
             "INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)",
             ("ssl_warning_days", "14"),
         )
-        cursor = await self.conn.execute("SELECT COUNT(*) AS cnt FROM alert_channels")
-        row = await cursor.fetchone()
-        if row and row["cnt"] == 0:
-            await self.conn.execute(
-                """
-                INSERT INTO alert_channels (
-                    name, channel_type, target, enabled,
-                    notify_on_down, notify_on_recovery, notify_on_degraded, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                ("Windows Desktop Toast", "desktop", "local-windows-toast", 1, 1, 1, 0, utc_iso()),
-            )
+        if sys.platform == "win32":
+            cursor = await self.conn.execute("SELECT COUNT(*) AS cnt FROM alert_channels")
+            row = await cursor.fetchone()
+            if row and row["cnt"] == 0:
+                await self.conn.execute(
+                    """
+                    INSERT INTO alert_channels (
+                        name, channel_type, target, enabled,
+                        notify_on_down, notify_on_recovery, notify_on_degraded, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    ("Windows Desktop Toast", "desktop", "local-windows-toast", 1, 1, 1, 0, utc_iso()),
+                )
         await self.conn.commit()
 
     def _row_to_monitor(self, row: aiosqlite.Row) -> dict[str, Any]:

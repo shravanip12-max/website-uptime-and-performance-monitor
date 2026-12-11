@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
-from app.config import DASHBOARD_DIR, get_db_path
+from app.config import AUTO_SEED_DEMO, DASHBOARD_DIR, get_db_path
 from app.database import Database
 from app.models import (
     AlertChannelCreate,
@@ -36,6 +36,9 @@ async def lifespan(app: FastAPI):
     app.state.db = db
     app.state.hub = hub
     app.state.scheduler = scheduler
+
+    if AUTO_SEED_DEMO and len(await db.list_monitors()) == 0:
+        await _seed_demo_monitors(db, scheduler)
 
     scheduler.start()
     try:
@@ -284,8 +287,8 @@ async def api_import_monitors(payload: dict[str, Any]) -> dict[str, Any]:
     return {"imported": len(created_ids), "ids": created_ids}
 
 
-@app.post("/api/demo/seed")
-async def api_seed_demo_monitors() -> dict[str, Any]:
+async def _seed_demo_monitors(db: Database, scheduler: MonitorScheduler) -> list[dict[str, Any]]:
+    """Create starter sample monitors when requested or on cloud demo startup."""
     samples = [
         MonitorCreate(
             name="Google Search",
@@ -317,13 +320,19 @@ async def api_seed_demo_monitors() -> dict[str, Any]:
             tags=["web"],
         ),
     ]
-    existing_urls = {m["url"] for m in await _db().list_monitors()}
+    existing_urls = {m["url"] for m in await db.list_monitors()}
     created: list[dict[str, Any]] = []
     for s in samples:
         if s.url not in existing_urls:
-            m = await _db().create_monitor(s.model_dump())
+            m = await db.create_monitor(s.model_dump())
             created.append(m)
-            asyncio.create_task(_scheduler().execute_monitor_check(m))
+            asyncio.create_task(scheduler.execute_monitor_check(m))
+    return created
+
+
+@app.post("/api/demo/seed")
+async def api_seed_demo_monitors() -> dict[str, Any]:
+    created = await _seed_demo_monitors(_db(), _scheduler())
     await _hub().broadcast("monitors_changed", {"action": "seeded", "count": len(created)})
     return {"created": len(created)}
 

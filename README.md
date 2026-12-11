@@ -74,3 +74,12 @@ website uptime monitor/
 | `MONITOR_DB_PATH` | `data/monitor.db` | SQLite database file path |
 | `MONITOR_RETENTION_DAYS` | `30` | Default check log retention period |
 | `MONITOR_MAX_CONCURRENT` | `15` | Max concurrent background probes |
+| `AUTO_SEED_DEMO` | `0` | Set to `1` to auto-load sample monitors on empty startup |
+
+## Deploy to Render (Permanent 24/7 Link)
+
+This repository includes `render.yaml`, `requirements.txt`, and `.python-version` for one-click cloud deployment on [Render](https://render.com):
+
+1. Sign in to **https://render.com** with your GitHub account.
+2. Click **New +** → **Blueprint** (or **Web Service**) and select `shravanip12-max/website-uptime-and-performance-monitor`.
+3. Render automatically reads `render.yaml` (`buildCommand: pip install -r requirements.txt`, `startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT`, `AUTO_SEED_DEMO=1`) and gives you a permanent `https://...onrender.com` link.
