@@ -1,8 +1,8 @@
 # PulseWatch — Local Website Uptime & Performance Monitoring System
 
-A self-contained, local-first website and API uptime & performance monitoring suite built to run right on your Windows laptop with **zero external databases or cloud dependencies**.
+A self-contained, local-first website and API uptime & performance monitoring suite built to run right on your Windows laptop with zero external databases or cloud dependencies.
 
-> **Dashboard:** `http://127.0.0.1:8000` · **Status Page:** `http://127.0.0.1:8000/status`
+> **Dashboard**: (live link): https://pulsewatch-uptime-monitor.onrender.com/
 
 ## Features
 
@@ -76,6 +76,4 @@ website uptime monitor/
 | `MONITOR_MAX_CONCURRENT` | `15` | Max concurrent background probes |
 | `AUTO_SEED_DEMO` | `0` | Set to `1` to auto-load sample monitors on empty startup |
 
-## Live link
 
-https://pulsewatch-uptime-monitor.onrender.com/
