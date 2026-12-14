@@ -76,6 +76,6 @@ website uptime monitor/
 | `MONITOR_MAX_CONCURRENT` | `15` | Max concurrent background probes |
 | `AUTO_SEED_DEMO` | `0` | Set to `1` to auto-load sample monitors on empty startup |
 
-## Deploy to Render (Permanent 24/7 Link)
+## Live link
 
 https://pulsewatch-uptime-monitor.onrender.com/
