@@ -78,8 +78,4 @@ website uptime monitor/
 
 ## Deploy to Render (Permanent 24/7 Link)
 
-This repository includes `render.yaml`, `requirements.txt`, and `.python-version` for one-click cloud deployment on [Render](https://render.com):
-
-1. Sign in to **https://render.com** with your GitHub account.
-2. Click **New +** → **Blueprint** (or **Web Service**) and select `shravanip12-max/website-uptime-and-performance-monitor`.
-3. Render automatically reads `render.yaml` (`buildCommand: pip install -r requirements.txt`, `startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT`, `AUTO_SEED_DEMO=1`) and gives you a permanent `https://...onrender.com` link.
+https://pulsewatch-uptime-monitor.onrender.com/
